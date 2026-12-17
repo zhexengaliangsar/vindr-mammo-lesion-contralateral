@@ -1,0 +1,13 @@
+# versions used for the reported runs (Python 3.12, CUDA 12.8)
+torch==2.11.0
+numpy==2.5.4
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
+# DICOM conversion (scripts/00_convert_dicom.py) only
+pydicom
+pylibjpeg
+pylibjpeg-openjpeg
+pylibjpeg-libjpeg

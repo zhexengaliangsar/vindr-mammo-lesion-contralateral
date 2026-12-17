@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "Box-Supervised Lesion Scoring and Contralateral Comparison for Breast-Level BI-RADS Assessment"
+type: software
+license: MIT
+version: 1.0.0
+date-released: 2026-12-17
+authors:
+  - family-names: Zhexengali
+    given-names: Angsar
+    affiliation: "L.N. Gumilyov Eurasian National University"
+    orcid: "https://orcid.org/0009-0003-8848-6825"
+  - family-names: Iskakov
+    given-names: Kazizat
+    affiliation: "L.N. Gumilyov Eurasian National University"
+    orcid: "https://orcid.org/0000-0002-3872-4026"
+keywords:
+  - mammography
+  - BI-RADS
+  - multiple instance learning
+  - contralateral comparison
+  - VinDr-Mammo

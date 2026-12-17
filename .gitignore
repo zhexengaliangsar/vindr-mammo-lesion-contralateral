@@ -1,0 +1,18 @@
+# data and results must never be committed (PhysioNet data use agreement)
+work/
+data/
+outputs/
+vindr-mammo-*/
+*.zip
+*.dicom
+*.dcm
+*.png
+*.parquet
+*.npz
+*.npy
+*.pt
+*.pth
+*.bin
+__pycache__/
+.ipynb_checkpoints/
+.venv/

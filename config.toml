@@ -1,0 +1,118 @@
+# All hyperparameters, seeds and fixed choices of the experiments. Paths are given on the command line.
+
+[data]
+pixel_mm = 0.15                                   # PNG pixel size after resampling
+dev_partitions = ["fit", "validation", "calibration"]
+
+[conversion]                                      # DICOM -> PNG
+target_spacing_mm = 0.15
+bit_depth = 8
+
+[cohort]
+split_seed = 2026                                 # official training studies -> fit / validation / calibration
+fit_fraction = 0.70
+validation_fraction = 0.15
+calibration_fraction = 0.15
+
+[tiles]
+size = 224                                        # px, 33.6 mm at 0.15 mm per pixel
+stride = 112                                      # px; the last tile of a row or column is aligned to the breast box edge
+min_foreground = 0.25                             # minimum breast-foreground fraction of a tile
+max_tiles_cached = 128                            # per view, highest foreground first, when tiles are cut and encoded
+
+[features]
+hub_commit = "7764ea0f912e53c92e82eb78a2a1631e92725fc8"   # facebookresearch/dinov2
+frozen_backbone = "dinov2_vitb14"
+local_backbone = "dinov2_vits14"
+encode_batch = 128
+pca_dims = 384
+pca_sample = 200000                               # development tiles (foreground >= min_foreground) used to fit the PCA
+pca_seed = 0
+pca_chunk = 200000                                # rows projected per matrix product
+
+[duplicates]
+thumb_width = 32
+thumb_height = 48
+rms_threshold = 2.0                               # grey levels; images of the same laterality and view in different studies
+
+[cv]
+folds = 5
+fold_seed = 123
+inner_folds = 7                                   # inner fold 0 = early stopping / checkpoint selection; seed = run seed
+
+[heads]                                           # ABMIL, CONTRA and RANDREF classification heads
+max_tiles = 128                                   # per view, evenly spaced in tile order
+hidden = 256
+attention_hidden = 128
+dropout = 0.25
+tile_dropout = 0.2
+lr = 2e-4
+weight_decay = 1e-2
+batch = 64
+max_epochs = 60
+patience = 10
+grad_clip = 1.0
+cv_seeds = [0, 1, 2]
+test_seeds = [17, 42, 2026]
+
+[predictor]                                       # contralateral (and random-reference) feature predictor
+width = 256
+heads = 4
+layers = 2
+fourier_frequencies = 8
+lr = 3e-4
+weight_decay = 1e-2
+batch = 32
+epochs = 40
+holdout_breasts = 400
+seed = 0
+clamp = 20.0
+randref_permutation_seed = 7
+
+[local]                                           # LOCAL and the two grafting variants
+epochs = 8
+steps_per_epoch = 400
+checkpoint_epochs = [4, 6, 8]
+batch = 64
+layout_local = [24, 40, 0]                        # lesion inputs, negative inputs, graft/sham pairs per batch
+layout_graft = [16, 32, 8]
+head_lr = 1e-3
+top_lr = 5e-5                                     # base learning rate at the top of the encoder (final LayerNorm); block i of 12 gets top_lr * layer_decay ** (13 - i)
+layer_decay = 0.75
+weight_decay = 0.05
+warmup_fraction = 0.05
+grad_clip = 1.0
+token_positive_fraction = 0.9
+top_tokens = 5
+top_tiles = 3
+negative_jitter = 48                              # px
+lesion_jitter_max = 80                            # px
+flip_probability = 0.5
+rotation_deg = 10.0
+scale_range = [0.9, 1.1]
+gamma_range = [0.85, 1.15]
+contrast_range = [0.9, 1.1]
+brightness_range = [-0.05, 0.05]
+foreground_grey = 5                               # grey level above which brightness is shifted
+workers = 6
+cv_seeds = [0, 1]
+graft_seed = 0
+test_seeds = [17, 42, 2026]
+test_stream_key = 5                               # key of the deterministic batch stream for the test models
+
+[bank]                                            # crop bank for LOCAL and the grafting variants
+negatives_per_image = 6
+negative_context = 320                            # px
+box_margin_overlap = 16                           # px, negatives and positives away from every box
+bakes_per_box = 8                                 # graft/sham pairs per lesion box and grafting variant
+graft_jitter = 24                                 # px around the mirrored position
+foreground_grey = 5
+min_donor_coverage = 0.85
+sham_box_margin = 32
+seed = 20261216
+
+[stats]
+n_boot = 2000
+boot_seed = 2027
+size_bins_px = [0, 70, 110, 170]                  # largest BI-RADS 4-5 box side; 10.5, 16.5, 25.5 mm
+categories = ["Mass", "Suspicious Calcification", "Focal Asymmetry", "Architectural Distortion", "Asymmetry"]
